@@ -669,6 +669,14 @@
   line-height: 1.5;
 }
 
+#alternative-access .aa-bypass-note {
+  font-family: "OCR A Std", monospace;
+  font-size: clamp(9px, 1.8vw, 12px);
+  line-height: 1.5;
+  margin-top: 12px;
+  font-weight: 400;
+}
+
 #alternative-access .aa-timer {
   font-family: "OCR A Std", monospace;
   font-size: clamp(22px, 4vw, 30px);
@@ -706,7 +714,8 @@
 
 @media (max-width: 600px) {
   #alternative-access {
-    bottom: max(0px, calc(env(safe-area-inset-bottom) - 19px));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 45px);
     width: calc(100% - 16px);
   }
 
@@ -1598,12 +1607,16 @@ window.addEventListener("pointerdown", startAudio);
     }
 
     if (aaContainer.style.display !== "block") {
-      aaContainer.innerHTML = html;
-      aaContainer.style.display = "block";
+  aaContainer.innerHTML = html;
+  aaContainer.style.opacity = "0";
+  aaContainer.style.display = "block";
 
-      requestAnimationFrame(() => {
-        aaContainer.style.opacity = "1";
-      });
+  // Force the browser to register the invisible starting state
+  void aaContainer.offsetWidth;
+
+  requestAnimationFrame(() => {
+    aaContainer.style.opacity = "1";
+  });
 
     } else {
       aaContainer.style.opacity = "0";
@@ -1695,11 +1708,11 @@ window.addEventListener("pointerdown", startAudio);
           ALMOST UNLOCKED
         </div>
         <div class="aa-subtext">
-          KEEP GOING
-        </div>
-        <div class="aa-subtext">
-          BYPASS SYSTEM INITIATED
-        </div>
+  KEEP GOING
+</div>
+<div class="aa-bypass-note">
+  BYPASS SYSTEM INITIATED
+</div>
         <div class="aa-timer" id="aa-countdown">
           00:${String(remaining).padStart(2, "0")}
         </div>
