@@ -718,6 +718,7 @@
   outline-offset: 4px;
 }
 
+/* MOBILE POSITIONING */
 @media (max-width: 600px) {
   #alternative-access {
     bottom: max(0px, calc(max(8px, env(safe-area-inset-bottom)) - 26px));
@@ -725,7 +726,7 @@
   }
 
   #alternative-access .aa-stage-90 {
-    transform: translateY(23px);
+    transform: translateY(31px);
   }
 
   #alternative-access .aa-heading {
@@ -753,7 +754,27 @@
     font-size: clamp(11px, 2.2vw, 15px);
     letter-spacing: normal;
   }
+
+  /* THIRD SECTION - MOBILE */
+  #alternative-access .aa-stage-120 {
+    transform: translateY(11px);
+  }
 }
+
+/* FIRST SECTION - DESKTOP */
+@media (min-width: 601px) {
+  #alternative-access .aa-stage-60 {
+    transform: translateY(-19px);
+  }
+}
+
+/* THIRD SECTION - DESKTOP */
+@media (min-width: 601px) {
+  #alternative-access .aa-stage-120 {
+    transform: translateY(-15px);
+  }
+}
+
     </style>
   </head>
   <body>
@@ -1701,13 +1722,16 @@ window.addEventListener("pointerdown", startAudio);
 
     // 60 seconds: encouragement
 if (elapsed >= 60 && elapsed < 90) {
-  aaShowStage("60", `
+aaShowStage("60", `
+  <div class="aa-stage-60">
     <div class="aa-heading aa-single-line">
       YOU ARE A CODE BREAKER. CRACK THE CODE.
     </div>
-  `);
+  </div>
+`);
 }
-    // 90 seconds: countdown
+
+// 90 seconds: countdown
 else if (elapsed >= 90 && elapsed < 120) {
   const remaining = Math.max(
     0,
@@ -1740,19 +1764,20 @@ else if (elapsed >= 90 && elapsed < 120) {
 
     // 120 seconds: manual override
     else if (elapsed >= 120) {
-      aaShowStage("120", `
-        <div class="aa-heading">
-          ALTERNATIVE SYSTEM OVERRIDE
-        </div>
-        <button
-          type="button"
-          class="aa-button"
-          id="aa-grant-access"
-        >
-          &gt;&nbsp; ACCESS_PRIVILEGES_GRANTED
-        </button>
-      `);
-
+     aaShowStage("120", `
+  <div class="aa-stage-120">
+    <div class="aa-heading">
+      ALTERNATIVE SYSTEM OVERRIDE
+    </div>
+    <button
+      type="button"
+      class="aa-button"
+      id="aa-grant-access"
+    >
+      &gt;&nbsp; ACCESS_PRIVILEGES_GRANTED
+    </button>
+  </div>
+`);
       clearInterval(aaInterval);
       aaInterval = null;
     }
