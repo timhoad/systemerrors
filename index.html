@@ -776,11 +776,9 @@
 }
 
 /* LARGER MOBILE SCREENS ONLY */
-@media (max-width: 600px) and (min-height: 813px) {
+@media screen and (max-width: 600px) and (min-height: 813px) {
   #alternative-access {
-    bottom: calc(
-      max(0px, calc(max(8px, env(safe-area-inset-bottom)) - 26px)) + 15mm
-    );
+    transform: translateY(-40px) !important;
   }
 }
     </style>
