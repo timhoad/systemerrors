@@ -775,6 +775,14 @@
   }
 }
 
+/* LARGER MOBILE SCREENS ONLY */
+@media (max-width: 600px) and (min-height: 813px) {
+  #alternative-access {
+    bottom: calc(
+      max(0px, max(8px, env(safe-area-inset-bottom)) - 26px) + 6mm
+    );
+  }
+}
     </style>
   </head>
   <body>
