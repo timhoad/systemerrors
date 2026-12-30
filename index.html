@@ -744,9 +744,9 @@
   }
 
   #alternative-access .aa-single-line {
-    white-space: nowrap;
-    font-size: 9px;
-    letter-spacing: -0.3px;
+  white-space: nowrap;
+  font-size: clamp(11px, 2.2vw, 15px);
+  letter-spacing: normal;
   }
 }
     </style>
@@ -1695,17 +1695,13 @@ window.addEventListener("pointerdown", startAudio);
     const elapsed = (Date.now() - aaStartTime) / 1000;
 
     // 60 seconds: encouragement
-    if (elapsed >= 60 && elapsed < 90) {
-      aaShowStage("60", `
-        <div class="aa-heading">
-          YOU ARE A CODE BREAKER
-        </div>
-        <div class="aa-subtext">
-          CRACK THE CODE
-        </div>
-      `);
-    }
-
+if (elapsed >= 60 && elapsed < 90) {
+  aaShowStage("60", `
+    <div class="aa-heading aa-single-line">
+      YOU ARE A CODE BREAKER. CRACK THE CODE.
+    </div>
+  `);
+}
     // 90 seconds: countdown
     else if (elapsed >= 90 && elapsed < 120) {
       const remaining = Math.max(
