@@ -652,6 +652,8 @@
   text-align: center;
   pointer-events: none;
   display: none;
+  opacity: 0;
+  transition: opacity 350ms ease-in-out;
 }
 
 #alternative-access .aa-heading {
@@ -704,7 +706,7 @@
 
 @media (max-width: 600px) {
   #alternative-access {
-    bottom: max(8px, env(safe-area-inset-bottom));
+    bottom: max(0px, calc(env(safe-area-inset-bottom) - 19px));
     width: calc(100% - 16px);
   }
 
@@ -1564,6 +1566,7 @@ window.addEventListener("pointerdown", startAudio);
   window.location.href = "https://systemerrors.wtf/";
 });
 
+
 /* =========================================================
    SYSTEM ERRORS - ALTERNATIVE ACCESS TIMER
    ========================================================= */
@@ -1575,6 +1578,8 @@ window.addEventListener("pointerdown", startAudio);
   let aaCompleted = false;
   let aaInterval = null;
   let aaStartTime = null;
+  let aaCurrentStage = "";
+  let aaFadeTimeout = null;
 
   const aaContainer = document.createElement("div");
   aaContainer.id = "alternative-access";
@@ -1582,18 +1587,51 @@ window.addEventListener("pointerdown", startAudio);
 
   document.body.appendChild(aaContainer);
 
-  function aaShowContent(html) {
-    aaContainer.innerHTML = html;
-    aaContainer.style.display = "block";
+  // Fade between stages without repeatedly rebuilding the countdown
+  function aaShowStage(stage, html) {
+    if (aaCurrentStage === stage) return;
+
+    aaCurrentStage = stage;
+
+    if (aaFadeTimeout !== null) {
+      clearTimeout(aaFadeTimeout);
+    }
+
+    if (aaContainer.style.display !== "block") {
+      aaContainer.innerHTML = html;
+      aaContainer.style.display = "block";
+
+      requestAnimationFrame(() => {
+        aaContainer.style.opacity = "1";
+      });
+
+    } else {
+      aaContainer.style.opacity = "0";
+
+      aaFadeTimeout = setTimeout(() => {
+        aaContainer.innerHTML = html;
+        aaContainer.style.opacity = "1";
+        aaFadeTimeout = null;
+      }, 350);
+    }
   }
 
   function aaHide() {
-    aaContainer.style.display = "none";
-
     if (aaInterval !== null) {
       clearInterval(aaInterval);
       aaInterval = null;
     }
+
+    if (aaFadeTimeout !== null) {
+      clearTimeout(aaFadeTimeout);
+      aaFadeTimeout = null;
+    }
+
+    aaContainer.style.opacity = "0";
+
+    setTimeout(() => {
+      aaContainer.style.display = "none";
+    }, 350);
   }
 
   function aaGrantAccess() {
@@ -1621,46 +1659,65 @@ window.addEventListener("pointerdown", startAudio);
     }
   }
 
+  // Handle the override button even when its stage fades in
+  aaContainer.addEventListener("click", function (event) {
+    if (event.target.closest("#aa-grant-access")) {
+      aaGrantAccess();
+    }
+  });
+
   function aaUpdate() {
     if (aaCompleted) return;
 
     const elapsed = (Date.now() - aaStartTime) / 1000;
 
+    // 60 seconds: encouragement
     if (elapsed >= 60 && elapsed < 90) {
-      aaShowContent(`
+      aaShowStage("60", `
         <div class="aa-heading">
-          YOU ARE A CODE BREAKER.
+          YOU ARE A CODE BREAKER
         </div>
         <div class="aa-subtext">
-          CRACK THE CODE.
+          CRACK THE CODE
         </div>
       `);
     }
 
+    // 90 seconds: countdown
     else if (elapsed >= 90 && elapsed < 120) {
       const remaining = Math.max(
         0,
         Math.ceil(120 - elapsed)
       );
 
-      aaShowContent(`
+      aaShowStage("90", `
         <div class="aa-heading">
-          ALMOST UNLOCKED...
+          ALMOST UNLOCKED
         </div>
         <div class="aa-subtext">
-          KEEP GOING.
-        </div>
-        <div class="aa-timer">
-          00:${String(remaining).padStart(2, "0")}
+          KEEP GOING
         </div>
         <div class="aa-subtext">
           BYPASS SYSTEM INITIATED
         </div>
+        <div class="aa-timer" id="aa-countdown">
+          00:${String(remaining).padStart(2, "0")}
+        </div>
       `);
+
+      // Update only the timer, not the entire display
+      const countdown =
+        document.getElementById("aa-countdown");
+
+      if (countdown) {
+        countdown.textContent =
+          "00:" + String(remaining).padStart(2, "0");
+      }
     }
 
+    // 120 seconds: manual override
     else if (elapsed >= 120) {
-      aaShowContent(`
+      aaShowStage("120", `
         <div class="aa-heading">
           ALTERNATIVE SYSTEM OVERRIDE
         </div>
@@ -1669,16 +1726,9 @@ window.addEventListener("pointerdown", startAudio);
           class="aa-button"
           id="aa-grant-access"
         >
-          ACCESS PRIVILEGES GRANTED &rarr;
+          &gt;&nbsp; ACCESS_PRIVILEGES_GRANTED
         </button>
       `);
-
-      const button =
-        document.getElementById("aa-grant-access");
-
-      if (button) {
-        button.addEventListener("click", aaGrantAccess);
-      }
 
       clearInterval(aaInterval);
       aaInterval = null;
