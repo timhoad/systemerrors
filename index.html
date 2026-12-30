@@ -724,6 +724,10 @@
     width: calc(100% - 16px);
   }
 
+  #alternative-access .aa-stage-90 {
+    transform: translateY(23px);
+  }
+
   #alternative-access .aa-heading {
     font-size: 10px;
     margin-bottom: 3px;
@@ -745,9 +749,9 @@
   }
 
   #alternative-access .aa-single-line {
-  white-space: nowrap;
-  font-size: clamp(11px, 2.2vw, 15px);
-  letter-spacing: normal;
+    white-space: nowrap;
+    font-size: clamp(11px, 2.2vw, 15px);
+    letter-spacing: normal;
   }
 }
     </style>
@@ -1704,36 +1708,35 @@ if (elapsed >= 60 && elapsed < 90) {
   `);
 }
     // 90 seconds: countdown
-    else if (elapsed >= 90 && elapsed < 120) {
-      const remaining = Math.max(
-        0,
-        Math.ceil(120 - elapsed)
-      );
+else if (elapsed >= 90 && elapsed < 120) {
+  const remaining = Math.max(
+    0,
+    Math.ceil(120 - elapsed)
+  );
 
-      aaShowStage("90", `
-        <div class="aa-heading">
-          ALMOST UNLOCKED
-        </div>
-        <div class="aa-subtext">
-  KEEP GOING
-</div>
-<div class="aa-bypass-note">
-  BYPASS SYSTEM INITIATED
-</div>
-        <div class="aa-timer" id="aa-countdown">
-          00:${String(remaining).padStart(2, "0")}
-        </div>
-      `);
+  aaShowStage("90", `
+    <div class="aa-stage-90">
+      <div class="aa-heading aa-single-line">
+        ALMOST UNLOCKED... KEEP GOING.
+      </div>
 
-      // Update only the timer, not the entire display
-      const countdown =
-        document.getElementById("aa-countdown");
+      <div class="aa-bypass-note">
+        BYPASS SYSTEM INITIATED.
+      </div>
 
-      if (countdown) {
-        countdown.textContent =
-          "00:" + String(remaining).padStart(2, "0");
-      }
-    }
+      <div class="aa-timer" id="aa-countdown">
+        00:${String(remaining).padStart(2, "0")}
+      </div>
+    </div>
+  `);
+
+  const countdown = document.getElementById("aa-countdown");
+
+  if (countdown) {
+    countdown.textContent =
+      "00:" + String(remaining).padStart(2, "0");
+  }
+}
 
     // 120 seconds: manual override
     else if (elapsed >= 120) {
