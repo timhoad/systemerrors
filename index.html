@@ -719,11 +719,10 @@
 
 @media (max-width: 600px) {
   #alternative-access {
-    bottom: max(8px, env(safe-area-inset-bottom));
-    transform: translate(-50%, 45px);
+    bottom: max(0px, calc(max(8px, env(safe-area-inset-bottom)) - 26px));
     width: calc(100% - 16px);
   }
-
+}
   #alternative-access .aa-heading {
     font-size: 10px;
     margin-bottom: 3px;
