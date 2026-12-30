@@ -1240,7 +1240,7 @@ Solve the puzzle and begin to see.`;
           updateRiddleDisplay();
           setTimeout(() => {
             
-lettersContainer.style.display = "block";
+container.style.display = "block";
 
 // Start alternative access timer when scramble appears
 if (window.startAlternativeAccessTimer) {
@@ -1248,7 +1248,8 @@ if (window.startAlternativeAccessTimer) {
 }
 
 initializeDropZones();
-dropZone.style.display = "flex";
+
+document.getElementById("drop-zone").style.display = "flex";
           }, 300);
 
           // --- LOCK BODY SCROLL ON MOBILE/SMALL SCREENS ---
