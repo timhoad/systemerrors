@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta charset="UTF-8" />
+    <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "System Errors",
+    "url": "https://systemerrors.wtf/",
+    "description": "For critical thinkers. Can you handle the truth? @sys.err.wtf"
+  }
+  </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Can You Handle The Truth?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=OCR+A+Std&display=swap" rel="stylesheet"/>
+    <style>
+      @font-face { font-family:OCR A Std; src: url('ocr-a-std.ttf'); }
+      div {font-family:OCR A Std;}
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background: #000;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      /* Background Video Container */
+      .video-background-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .background-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      /* Portrait orientation */
+      .background-video.portrait {
+        display: none;
+      }
+
+      /* Landscape orientation */
+      .background-video.landscape {
+        display: none;
+      }
+
+      /* Show portrait video on portrait screens */
+      @media (orientation: portrait) {
+        .background-video.portrait {
+          display: block;
+        }
+        .background-video.landscape {
+          display: none;
+        }
+      }
+
+      /* Show landscape video on landscape screens */
+      @media (orientation: landscape) {
+        .background-video.portrait {
+          display: none;
+        }
+        .background-video.landscape {
+          display: block;
+        }
+      }
+
+      /* BEGIN: Prevent scroll on main puzzle page for mobile */
+      body.noscroll, html.noscroll {
+        overflow: hidden !important;
+        height: 100vh !important;
+        position: fixed !important;
+        width: 100vw !important;
+        overscroll-behavior: none;
+        touch-action: none;
+      }
+      /* END: Prevent scroll on main puzzle page for mobile */
+
+      .crt {
+        background: repeating-linear-gradient(
+          to bottom,
+          #111, #111 2px, #0d0d0d 4px, #111 6px
+        );
+        border: 2px solid white;
+        border-radius: 12px;
+        padding: 20px 5vw;
+        color: white;
+        font-size: 0.65rem;
+        width: 92vw;
+        max-width: 600px;
+        margin: 30px auto 60px auto;
+        box-shadow: 0 0 15px rgba(255,255,255,0.2);
+        text-align: center;
+        box-sizing: border-box;
+        display: block;
+        position: relative;
+        z-index: 1;
+      }
+      #riddle-text {
+        font-size: 0.65rem;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        text-align: center;
+        max-width: 100%;
+      }
+      @media (min-width: 601px) {
+        #riddle-text {
+          font-size: 0.72rem;
+        }
+      }
+      @media (max-width: 650px) {
+        .crt {
+          font-size: 0.65rem;
+        }
+      }
+      @media (max-width: 420px) {
+        .crt {
+          font-size: 0.65rem;
+        }
+      }
+      .cursor {
+        display: inline-block;
+        width: 10px;
+        height: 1em;
+        background-color: white;
+        animation: blink 0.7s infinite;
+        vertical-align: bottom;
+      }
+      .letters-container {
+        position: relative;
+        width: 75vw;
+        max-width: 600px;
+        height: 30vh;
+        margin-bottom: 10px;
+        display: none;
+        z-index: 1;
+      }
+      .draggable-letter {
+        position: absolute;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+        cursor: grab;
+        animation: pulse 3s infinite ease-in-out;
+        user-select: none;
+        touch-action: none;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.1); opacity: 1; }
+      }
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      @keyframes glitch {
+        0% { transform: translate(1px, 0); opacity: 1; }
+        20% { transform: translate(-1px, 0); opacity: 0.7; }
+        40% { transform: translate(1px, 0); opacity: 1; }
+        60% { transform: translate(-1px, 0); opacity: 0.7; }
+        80% { transform: translate(1px, 0); opacity: 1; }
+        100% { transform: translate(0, 0); opacity: 1; }
+      }
+      .drop-zone {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+      }
+      .drop-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .drop-slot {
+        width: 20px;
+        height: 24px;
+        border-bottom: 2px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: white;
+      }
+      .drop-slot.filled {
+        border-bottom: none;
+      }
+      .form-container { display: none; }
+      .completion-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: black;
+        color: white;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 9999;
+        transition: background 0.8s;
+      }
+      .completion-overlay.faded {
+        background: #000;
+        transition: background 1.2s;
+      }
+      .completion-message {
+        font-size: 1.2rem;
+        font-weight: bold;
+        text-align: center;
+        white-space: pre-wrap;
+        margin-top: -2cm;
+        margin-bottom: 2em;
+        z-index: 2;
+        position: relative;
+        display: inline-block;
+      }
+
+      @media (max-width: 600px) {
+  .completion-message {
+    padding-left: 16px;
+    padding-right: 16px;
+    box-sizing: border-box;
+  }
+  /* Reduce padding between riddle and letters on mobile */
+  .crt {
+    margin-bottom: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  .letters-container {
+    margin-top: 0 !important;
+  }
+}
+      .completion-cursor {
+        display: inline-block;
+        width: 10px;
+        height: 1em;
+        background-color: white;
+        animation: blink 0.7s infinite;
+        vertical-align: bottom;
+        margin-left: 2px;
+      }
+      #zoho-campaigns-form {
+        opacity: 0;
+        transition: opacity 1.2s;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        width: 100vw;
+        min-height: 100vh;
+        box-sizing: border-box;
+        overflow: auto;
+        padding: 2vw 0;
+        position: relative;
+        z-index: 10000;
+      }
+      #zoho-campaigns-form.visible {
+        opacity: 1;
+      }
+      .zoho-form-inner-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        width: 100%;
+      }
+      #zoho-campaigns-form .zoho-form-inner-wrapper > div[id^="sf"] {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        min-width: 300px !important;
+        margin: 0 auto !important;
+        transform: scale(1.07);
+        transform-origin: top center;
+      }
+      @media (max-width: 900px) {
+        #zoho-campaigns-form .zoho-form-inner-wrapper > div[id^="sf"] {
+          transform: scale(1.13);
+          max-width: 100vw !important;
+        }
+      }
+      @media (max-width: 600px) {
+        #zoho-campaigns-form .zoho-form-inner-wrapper > div[id^="sf"] {
+          transform: scale(1.22);
+          max-width: 100vw !important;
+          min-width: 210px !important;
+          margin-top: 0.5vh;
+        }
+        #zoho-campaigns-form {
+          padding: 0 0vw !important;
+          align-items: flex-start !important;
+        }
+      }
+      @media (max-width: 400px) {
+        #zoho-campaigns-form .zoho-form-inner-wrapper > div[id^="sf"] {
+          transform: scale(1.09);
+        }
+      }
+
+/* =========================================================
+   ZOHO SUCCESS POPUP
+   ========================================================= */
+
+#zcOptinSuccessPopup {
+  position: fixed !important;
+
+  /* Popup dimensions */
+  width: 520px !important;
+  height: 280px !important;
+  max-width: calc(100vw - 30px) !important;
+  max-height: calc(100vh - 30px) !important;
+
+  /* Centre popup */
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+
+  box-sizing: border-box !important;
+
+  /* Current desktop content position */
+  padding: 85px 35px 35px 35px !important;
+
+  overflow: hidden !important;
+
+  z-index: 99999 !important;
+}
+
+
+/* =========================================================
+   SUCCESS CONTENT PANEL
+   ========================================================= */
+
+#zcOptinSuccessPopup #zcOptinSuccessPanel {
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  text-align: center !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+
+/* =========================================================
+   ZOHO SUCCESS PAGE
+   ========================================================= */
+
+#zcOptinSuccessPopup #THANKSPAGE {
+  position: absolute !important;
+  inset: 0 !important;
+
+  box-sizing: border-box !important;
+
+  /*
+     IMPORTANT:
+     Keep the existing success-copy position.
+     The logo is added independently below.
+  */
+  padding: 55px 30px 30px 30px !important;
+
+  overflow: hidden !important;
+
+  background-color: #000000 !important;
+
+  text-align: center !important;
+}
+
+
+/* =========================================================
+   REMOVE EXTRA ZOHO CONTAINER PADDING
+   ========================================================= */
+
+#zcOptinSuccessPopup #THANKS_PAGE_CONTAINER {
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+
+/* =========================================================
+   SUCCESS MESSAGE CONTAINER
+   ========================================================= */
+
+#zcOptinSuccessPopup #THANKS_PAGE_BODY_PARENT {
+  margin: 0 auto !important;
+
+  padding: 20px !important;
+
+  box-sizing: border-box !important;
+
+  width: 100% !important;
+  max-width: 700px !important;
+
+  background-color: #000000 !important;
+}
+
+
+/* =========================================================
+   REMOVE INTERNAL ZOHO SCROLLING
+   ========================================================= */
+
+#zcOptinSuccessPopup #THANKS_PAGE_BODY_PARENT > div {
+  height: auto !important;
+  max-height: none !important;
+
+  overflow: visible !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* =========================================================
+   STOP SUCCESS CONTENT FROM VERTICALLY CENTRING
+   ========================================================= */
+
+#zcOptinSuccessPopup #THANKSPAGE table {
+  height: auto !important;
+}
+
+#zcOptinSuccessPopup #THANKSPAGE td[valign="middle"] {
+  vertical-align: top !important;
+}
+
+
+/* =========================================================
+   ADD CUSTOM LOGO
+   =========================================================
+   
+   This creates the logo independently of Zoho's missing
+   #img / LOGO element.
+
+   It only applies to the SUCCESS popup.
+   It does NOT affect the existing-subscriber popup.
+   ========================================================= */
+
+#zcOptinSuccessPopup #THANKSPAGE::before {
+  content: "" !important;
+
+  display: block !important;
+
+  width: 100px !important;
+  height: 100px !important;
+
+  margin: 0 auto 15px auto !important;
+
+  background-image: url("https://raw.githubusercontent.com/timhoad/systemerrors/main/handblack.jpg") !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: contain !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+  #zcOptinSuccessPopup {
+    width: calc(100vw - 30px) !important;
+    max-width: calc(100vw - 30px) !important;
+
+    height: 280px !important;
+    min-height: 280px !important;
+    max-height: calc(100vh - 30px) !important;
+
+    /* Centre popup */
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+
+    /*
+       Current mobile copy position
+    */
+    padding: 50px 25px 25px 25px !important;
+
+    overflow: hidden !important;
+
+    z-index: 99999 !important;
+  }
+
+
+  /* =======================================================
+     MOBILE SUCCESS CONTENT PANEL
+     ======================================================= */
+
+  #zcOptinSuccessPopup #zcOptinSuccessPanel {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    box-sizing: border-box !important;
+
+    text-align: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* =======================================================
+     MOBILE SUCCESS PAGE
+     ======================================================= */
+
+  #zcOptinSuccessPopup #THANKSPAGE {
+    position: absolute !important;
+    inset: 0 !important;
+
+    box-sizing: border-box !important;
+
+    /*
+       Keep mobile copy position.
+    */
+    padding: 20px 20px 20px 20px !important;
+
+    overflow: hidden !important;
+
+    background-color: #000000 !important;
+
+    text-align: center !important;
+  }
+
+
+  /* =======================================================
+     MOBILE CONTAINER
+     ======================================================= */
+
+  #zcOptinSuccessPopup #THANKS_PAGE_CONTAINER {
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+
+  /* =======================================================
+     MOBILE SUCCESS MESSAGE
+     ======================================================= */
+
+  #zcOptinSuccessPopup #THANKS_PAGE_BODY_PARENT {
+    margin: 0 auto !important;
+
+    padding: 20px !important;
+
+    box-sizing: border-box !important;
+
+    width: 100% !important;
+    max-width: 700px !important;
+
+    background-color: #000000 !important;
+  }
+
+
+  /* =======================================================
+     REMOVE MOBILE INTERNAL SCROLLING
+     ======================================================= */
+
+  #zcOptinSuccessPopup #THANKS_PAGE_BODY_PARENT > div {
+    height: auto !important;
+    max-height: none !important;
+
+    overflow: visible !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /* =======================================================
+     STOP MOBILE CONTENT VERTICAL CENTRING
+     ======================================================= */
+
+  #zcOptinSuccessPopup #THANKSPAGE table {
+    height: auto !important;
+  }
+
+  #zcOptinSuccessPopup #THANKSPAGE td[valign="middle"] {
+    vertical-align: top !important;
+  }
+
+
+  /* =======================================================
+     MOBILE CUSTOM LOGO
+     ======================================================= */
+
+  #zcOptinSuccessPopup #THANKSPAGE::before {
+    content: "" !important;
+
+    display: block !important;
+
+    width: 100px !important;
+    height: 100px !important;
+
+    margin: 0 auto 15px auto !important;
+
+    background-image: url("https://raw.githubusercontent.com/timhoad/systemerrors/main/handblack.jpg") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: contain !important;
+
+    box-sizing: border-box !important;
+  }
+      #zcOptinSuccessPopup #THANKSPAGE td[valign="middle"] {
+        vertical-align: top !important;
+      }
+
+      
+/* =========================================================
+   SYSTEM ERRORS - ALTERNATIVE ACCESS FEATURE
+   ========================================================= */
+
+#alternative-access {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 620px;
+  box-sizing: border-box;
+  z-index: 50;
+  color: #fff;
+  font-family: "OCR A Std", monospace;
+  text-align: center;
+  pointer-events: none;
+  display: none;
+}
+
+#alternative-access .aa-heading {
+  font-family: "OCR A Std", monospace;
+  font-size: clamp(11px, 2.2vw, 15px);
+  line-height: 1.5;
+  margin-bottom: 5px;
+}
+
+#alternative-access .aa-subtext {
+  font-family: "OCR A Std", monospace;
+  font-size: clamp(9px, 1.8vw, 12px);
+  line-height: 1.5;
+}
+
+#alternative-access .aa-timer {
+  font-family: "OCR A Std", monospace;
+  font-size: clamp(22px, 4vw, 30px);
+  margin: 8px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+#alternative-access .aa-button {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  font-family: "OCR A Std", monospace;
+  font-size: clamp(10px, 2vw, 14px);
+  line-height: 1.4;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#alternative-access .aa-button:active {
+  background: #333;
+}
+
+#alternative-access .aa-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  #alternative-access {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100% - 16px);
+  }
+
+  #alternative-access .aa-heading {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+
+  #alternative-access .aa-subtext {
+    font-size: 9px;
+  }
+
+  #alternative-access .aa-timer {
+    font-size: 22px;
+    margin: 4px 0 2px;
+  }
+
+  #alternative-access .aa-button {
+    padding: 9px 12px;
+    font-size: 10px;
+    margin-top: 5px;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <!-- Background Video Container -->
+    <div class="video-background-container">
+      <video class="background-video portrait" autoplay muted loop playsinline>
+        <source src="handportrait.mp4?t=1" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <video class="background-video landscape" autoplay muted loop playsinline>
+        <source src="handlandscape.mp4?t=1" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+
+    <div class="crt" id="riddle-box">
+      <div style="font-family:OCR A Std; text-align: center;" id="riddle-text"></div>
+    </div>
+    <div style="font-family:OCR A Std" class="letters-container" id="letters-container"></div>
+    <div style="font-family:OCR A Std" class="drop-zone" id="drop-zone">
+      <div style="font-family:OCR A Std" class="drop-row" id="row1"></div>
+      <div style="font-family:OCR A Std" class="drop-row" id="row2"></div>
+    </div>
+    <div class="form-container" id="form-container" style="display:none"></div>
+    <div style="font-family:OCR A Std" class="completion-overlay" id="completion-overlay">
+      <div style="font-family:OCR A Std; display:inline-block;" class="completion-message" id="final-message"></div>
+      <div id="zoho-campaigns-form" style="display:none;">
+        <div class="zoho-form-inner-wrapper">
+          <!-- Begin Zoho Form Embed -->
+          <meta content="width=device-width,initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport">
+          <script type="text/javascript" src="https://zcv2-zcmp.maillist-manage.eu/js/optin.min.js" onload="setupSF('sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf','ZCFORMVIEW',false,'acc',false,'2')"></script>
+          <script type="text/javascript">
+            function runOnFormSubmit_sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf(th){
+              /*Before submit, if you want to trigger your event, "include your code here"*/
+            };
+          </script>
+          <style>
+          #sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf #SIGNUP_PAGE {
+            padding-top: 0px !important;
+            padding-bottom: 10px !important;
+            padding-left: 30px !important;
+            padding-right: 30px !important;
+          }
+          #sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf #SIGNUP_HEADING {
+            margin-top: 2.5px !important;
+            padding-top: 2.5px !important;
+            margin-bottom: 10px !important;
+          }
+          #sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf #SIGNUP_DESCRIPTION {
+            font-size: 0.75rem !important;
+            text-align: center !important;
+            margin-top: 7px !important;
+          }
+          #sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf input[type="text"],
+          #sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf input[type="email"] {
+            color: #111 !important; /* Nearly pure black for maximum contrast */
+            font-weight: bold !important;
+            background-color: #fff !important; /* Ensure white background for max contrast */
+            letter-spacing: 0.02em;
+          }
+          #sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf input[type="button"][name="SIGNUP_SUBMIT_BUTTON"] {
+            min-width: 250px !important;
+            width: auto !important;
+            padding-left: 30px !important;
+            padding-right: 30px !important;
+            white-space: nowrap !important;
+            text-align: center !important;
+          }
+          #privacyNotes {
+            margin-top: 10px !important;
+          }
+          </style>
+          <div id="sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf" data-type="signupform">
+            <input type="hidden" id="recapTheme" value="2">
+            <input type="hidden" id="isRecapIntegDone" value="false">
+            <input type="hidden" id="signupFormType" value="LargeForm_Vertical">
+            <div id="customForm">
+              <div name="SIGNUP_PAGE" class="large_form_3_css" id="SIGNUP_PAGE" style="background-color: rgb(0, 0, 0); font-family: Courier New; color: rgb(255, 255, 255); text-align: center; font-size: 14px; min-width: 240px;">
+                <div name="" changeid="" changename="" style="margin:0px auto">
+                  <div id="imgBlock" name="LOGO_DIV" logo="true" style="width: 600px; margin: 0px auto; padding-bottom: 10px; font-family: Arial, Helvetica, sans-serif; color: rgb(68, 68, 68); text-align: center; font-size: 12px; padding-top: 10px; font-weight: bold;"></div>
+                </div>
+                <br>
+                <div id="signupMainDiv" style="margin: 0px auto; width: 100%; min-width: 230px; max-width: 600px;" name="SIGNUPFORM" changeid="SIGNUPFORM" changename="SIGNUPFORM">
+                  <div>
+                    <div style="position:relative;">
+                      <div id="Zc_SignupSuccess" style="display:none;position:absolute;margin-left:4%;width:90%;background-color: white; padding: 3px; border: 3px solid rgb(194, 225, 154);  margin-top: 10px;margin-bottom:10px;word-break:break-all">
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                          <tbody>
+                            <tr>
+                              <td width="10%">
+                                <img class="successicon" src="https://zcv2-zcmp.maillist-manage.eu/images/challangeiconenable.jpg" align="absmiddle">
+                              </td>
+                              <td>
+                                <span id="signupSuccessMsg" style="color: rgb(73, 140, 132); font-family: sans-serif; font-size: 14px;word-break:break-word">&nbsp;&nbsp;Thank you for Signing Up</span>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <form method="POST" id="zcampaignOptinForm" style="margin:0px;" action="https://zcv2-zcmp.maillist-manage.eu/weboptin.zc" target="_zcSignup">
+                      <div id="SIGNUP_BODY_ALL" name="SIGNUP_BODY_ALL" style="border-color: rgb(0, 0, 0); border-width: 3px; border-style: solid;">
+                        <h1 style="border: 1px rgb(91, 91, 91); color: rgb(255, 255, 255); font-size: 17px; font-family: Courier New; margin: 0px; text-align: center; padding: 0px; background-color: rgb(0, 0, 0); word-break: break-word;" id="SIGNUP_HEADING" name="SIGNUP_HEADING" changeid="SIGNUP_MSG" changetype="SIGNUP_HEADER">
+                          <span>Start Pulling The Strings Here...</span>
+                        </h1>
+                        <div style="padding: 0px; text-align: center; background-color: rgb(0, 0, 0); font-family: Courier New; color: rgb(255, 255, 255); bottom: 2px; font-size: 13px; opacity: 1;" id="SIGNUP_BODY" name="SIGNUP_BODY">
+                          <div style="margin:0px auto;text-align:left;">
+                            <div style="line-height:1.6;" class="" changeid="SIGNUP_MSG" id="SIGNUP_DESCRIPTION" changetype="SIGNUP_DESCRIPTION">Be The First To Access - member exclusives | product drops | knowledge base | critical thinking tools | activism hardware</div>
+                            <div style="display:none;background-color:#FFEBE8;padding:10px 10px; color:#d20000; font-size:11px; margin:10px 0px;border:solid 1px #ffd9d3; margin-top:20px;" id="errorMsgDiv">&nbsp;&nbsp;Please correct the marked field(s) below.</div>
+                            <div>
+                              <div style="font-size:12px; margin-top:10px;" name="fieldsdivSf" class="zcsffieldsdiv">
+                                <div style="padding:10px 0px 10px 0px;" class="zcsffield " fieldid="235394000000000015">
+                                  <div style="">
+                                    <input style="height: 28px; padding: 10px; width: 97%; background-color: #fff; border: 1px solid rgb(206, 206, 206); font-family: Courier New; text-indent: 5px; font-size: 13px; box-sizing: border-box;" maxlength="100" placeholder="Email" name="CONTACT_EMAIL" changeitem="SIGNUP_FORM_FIELD" type="email">&nbsp;<span name="SIGNUP_REQUIRED" style="color: rgb(255, 0, 0); font-size: 13px; font-family: Courier New;">*</span>
+                                    <span style="display:none" id="dt_CONTACT_EMAIL">1,true,6,Contact Email,2</span>
+                                  </div>
+                                  <div style="clear:both"></div>
+                                </div>
+                                <div style="padding:10px 0px 10px 0px;" class="zcsffield " fieldid="235394000000000019">
+                                  <div style="">
+                                    <input style="height: 28px; padding: 10px; width: 97%; background-color: #fff; border: 1px solid rgb(206, 206, 206); font-family: Courier New; text-indent: 5px; font-size: 13px; box-sizing: border-box;" maxlength="50" placeholder="First Name" name="FIRSTNAME" changeitem="SIGNUP_FORM_FIELD" type="text">&nbsp;<span name="SIGNUP_REQUIRED" style="color: rgb(255, 0, 0); font-size: 13px; font-family: Courier New;">*</span>
+                                    <span style="display:none" id="dt_FIRSTNAME">1,true,1,First Name,2</span>
+                                  </div><div style="clear:both"></div></div>
+                                <div style="padding:10px 0px 10px 0px;" class="zcsffield " fieldid="235394000000000021">
+                                  <div style="">
+<div>
+                            <select name="CONTACT_CF1"
+        changeitem="SIGNUP_FORM_FIELD"
+        style="height: 28px;
+               min-height: 28px;
+               padding: 0 10px;
+               width: 97%;
+               color: rgb(0, 0, 0);
+               background-color: #fff;
+               border: 1px solid rgb(206, 206, 206);
+               border-radius: 0;
+               font-family: Courier New;
+               text-indent: 5px;
+               font-size: 13px;
+               box-sizing: border-box;"
+        maxlength="100"
+        zc_display_name="Location">
+                              <option value="dummy" disabled="">Location</option>
+                              <option value="United Kingdom">United Kingdom</option>
+                              <option value="United States of America">United States of America</option>
+                              <option value="Canada">Canada</option>
+                              <option value="Australia">Australia</option>
+                              <option value="Germany">Germany</option>
+                              <option value="France">France</option>
+                              <option value="Afghanistan">Afghanistan</option>
+                              <option value="Albania">Albania</option>
+                              <option value="Algeria">Algeria</option>
+                              <option value="American Samoa">American Samoa</option>
+                              <option value="Andorra">Andorra</option>
+                              <option value="Angola">Angola</option>
+                              <option value="Anguilla">Anguilla</option>
+                              <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+                              <option value="Argentina">Argentina</option>
+                              <option value="Armenia">Armenia</option>
+                              <option value="Aruba">Aruba</option>
+                              <option value="Austria">Austria</option>
+                              <option value="Azerbaijan">Azerbaijan</option>
+                              <option value="Bahamas">Bahamas</option>
+                              <option value="Bahrain">Bahrain</option>
+                              <option value="Bangladesh">Bangladesh</option>
+                              <option value="Barbados">Barbados</option>
+                              <option value="Belarus">Belarus</option>
+                              <option value="Belgium">Belgium</option>
+                              <option value="Belize">Belize</option>
+                              <option value="Benin">Benin</option>
+                              <option value="Bermuda">Bermuda</option>
+                              <option value="Bhutan">Bhutan</option>
+                              <option value="Bolivia">Bolivia</option>
+                              <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+                              <option value="Botswana">Botswana</option>
+                              <option value="Brazil">Brazil</option>
+                              <option value="Brunei">Brunei</option>
+                              <option value="Bulgaria">Bulgaria</option>
+                              <option value="Burkina Faso">Burkina Faso</option>
+                              <option value="Burundi">Burundi</option>
+                              <option value="Cape Verde">Cape Verde</option>
+                              <option value="Cambodia">Cambodia</option>
+                              <option value="Cameroon">Cameroon</option>
+                              <option value="Cayman Islands">Cayman Islands</option>
+                              <option value="Central African Republic">Central African Republic</option>
+                              <option value="Chad">Chad</option>
+                              <option value="Chile">Chile</option>
+                              <option value="China">China</option>
+                              <option value="Colombia">Colombia</option>
+                              <option value="Comoros">Comoros</option>
+                              <option value="Congo DR">Congo DR</option>
+                              <option value="Cook Islands">Cook Islands</option>
+                              <option value="Costa Rica">Costa Rica</option>
+                              <option value="Croatia">Croatia</option>
+                              <option value="Cuba">Cuba</option>
+                              <option value="Curacao">Curacao</option>
+                              <option value="Cyprus">Cyprus</option>
+                              <option value="Czechia">Czechia</option>
+                              <option value="Cote d'Ivoire">Cote d'Ivoire</option>
+                              <option value="Denmark">Denmark</option>
+                              <option value="Djibouti">Djibouti</option>
+                              <option value="Dominica">Dominica</option>
+                              <option value="Dominican Republic">Dominican Republic</option>
+                              <option value="Ecuador">Ecuador</option>
+                              <option value="Egypt">Egypt</option>
+                              <option value="El Salvador">El Salvador</option>
+                              <option value="Equatorial Guinea">Equatorial Guinea</option>
+                              <option value="Eritrea">Eritrea</option>
+                              <option value="Estonia">Estonia</option>
+                              <option value="Eswatini">Eswatini</option>
+                              <option value="Ethiopia">Ethiopia</option>
+                              <option value="Falkland Islands">Falkland Islands</option>
+                              <option value="Faroe Islands">Faroe Islands</option>
+                              <option value="Fiji">Fiji</option>
+                              <option value="Finland">Finland</option>
+                              <option value="French Guiana">French Guiana</option>
+                              <option value="French Polynesia">French Polynesia</option>
+                              <option value="French Southern Territories">French Southern Territories</option>
+                              <option value="Gabon">Gabon</option>
+                              <option value="Gambia">Gambia</option>
+                              <option value="Georgia">Georgia</option>
+                              <option value="Ghana">Ghana</option>
+                              <option value="Gibraltar">Gibraltar</option>
+                              <option value="Greece">Greece</option>
+                              <option value="Greenland">Greenland</option>
+                              <option value="Grenada">Grenada</option>
+                              <option value="Guadeloupe">Guadeloupe</option>
+                              <option value="Guam">Guam</option>
+                              <option value="Guatemala">Guatemala</option>
+                              <option value="Guernsey">Guernsey</option>
+                              <option value="Guinea">Guinea</option>
+                              <option value="Guinea-Bissau">Guinea-Bissau</option>
+                              <option value="Guyana">Guyana</option>
+                              <option value="Haiti">Haiti</option>
+                              <option value="Honduras">Honduras</option>
+                              <option value="Hong Kong">Hong Kong</option>
+                              <option value="Hungary">Hungary</option>
+                              <option value="Iceland">Iceland</option>
+                              <option value="India">India</option>
+                              <option value="Indonesia">Indonesia</option>
+                              <option value="Iran">Iran</option>
+                              <option value="Iraq">Iraq</option>
+                              <option value="Ireland">Ireland</option>
+                              <option value="Isle of Man">Isle of Man</option>
+                              <option value="Israel">Israel</option>
+                              <option value="Italy">Italy</option>
+                              <option value="Jamaica">Jamaica</option>
+                              <option value="Japan">Japan</option>
+                              <option value="Jersey">Jersey</option>
+                              <option value="Jordan">Jordan</option>
+                              <option value="Kazakhstan">Kazakhstan</option>
+                              <option value="Kenya">Kenya</option>
+                              <option value="Kiribati">Kiribati</option>
+                              <option value="Kuwait">Kuwait</option>
+                              <option value="Kyrgyzstan">Kyrgyzstan</option>
+                              <option value="Laos">Laos</option>
+                              <option value="Latvia">Latvia</option>
+                              <option value="Lebanon">Lebanon</option>
+                              <option value="Lesotho">Lesotho</option>
+                              <option value="Liberia">Liberia</option>
+                              <option value="Libya">Libya</option>
+                              <option value="Liechtenstein">Liechtenstein</option>
+                              <option value="Lithuania">Lithuania</option>
+                              <option value="Luxembourg">Luxembourg</option>
+                              <option value="Macao">Macao</option>
+                              <option value="Madagascar">Madagascar</option>
+                              <option value="Malawi">Malawi</option>
+                              <option value="Malaysia">Malaysia</option>
+                              <option value="Maldives">Maldives</option>
+                              <option value="Mali">Mali</option>
+                              <option value="Malta">Malta</option>
+                              <option value="Martinique">Martinique</option>
+                              <option value="Mauritania">Mauritania</option>
+                              <option value="Mauritius">Mauritius</option>
+                              <option value="Mexico">Mexico</option>
+                              <option value="Micronesia">Micronesia</option>
+                              <option value="Moldova">Moldova</option>
+                              <option value="Monaco">Monaco</option>
+                              <option value="Mongolia">Mongolia</option>
+                              <option value="Montenegro">Montenegro</option>
+                              <option value="Montserrat">Montserrat</option>
+                              <option value="Morocco">Morocco</option>
+                              <option value="Mozambique">Mozambique</option>
+                              <option value="Myanmar">Myanmar</option>
+                              <option value="Namibia">Namibia</option>
+                              <option value="Nepal">Nepal</option>
+                              <option value="Netherlands">Netherlands</option>
+                              <option value="New Caledonia">New Caledonia</option>
+                              <option value="New Zealand">New Zealand</option>
+                              <option value="Nicaragua">Nicaragua</option>
+                              <option value="Niger">Niger</option>
+                              <option value="Nigeria">Nigeria</option>
+                              <option value="North Macedonia">North Macedonia</option>
+                              <option value="Norway">Norway</option>
+                              <option value="Oman">Oman</option>
+                              <option value="Pakistan">Pakistan</option>
+                              <option value="Palau">Palau</option>
+                              <option value="Palestine">Palestine</option>
+                              <option value="Panama">Panama</option>
+                              <option value="Papua New Guinea">Papua New Guinea</option>
+                              <option value="Paraguay">Paraguay</option>
+                              <option value="Peru">Peru</option>
+                              <option value="Philippines">Philippines</option>
+                              <option value="Pitcairn">Pitcairn</option>
+                              <option value="Poland">Poland</option>
+                              <option value="Portugal">Portugal</option>
+                              <option value="Puerto Rico">Puerto Rico</option>
+                              <option value="Qatar">Qatar</option>
+                              <option value="Romania">Romania</option>
+                              <option value="Russia">Russia</option>
+                              <option value="Rwanda">Rwanda</option>
+                              <option value="Reunion">Reunion</option>
+                              <option value="Saint Helena and Tristan da Cunha">Saint Helena and Tristan da Cunha</option>
+                              <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
+                              <option value="Saint Lucia">Saint Lucia</option>
+                              <option value="Saint Martin">Saint Martin</option>
+                              <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
+                              <option value="Samoa">Samoa</option>
+                              <option value="San Marino">San Marino</option>
+                              <option value="Saudi Arabia">Saudi Arabia</option>
+                              <option value="Senegal">Senegal</option>
+                              <option value="Serbia">Serbia</option>
+                              <option value="Seychelles">Seychelles</option>
+                              <option value="Sierra Leone">Sierra Leone</option>
+                              <option value="Singapore">Singapore</option>
+                              <option value="Slovakia">Slovakia</option>
+                              <option value="Slovenia">Slovenia</option>
+                              <option value="Solomon Islands">Solomon Islands</option>
+                              <option value="Somalia">Somalia</option>
+                              <option value="South Africa">South Africa</option>
+                              <option value="South Korea">South Korea</option>
+                              <option value="Spain">Spain</option>
+                              <option value="Sri Lanka">Sri Lanka</option>
+                              <option value="Sudan">Sudan</option>
+                              <option value="Suriname">Suriname</option>
+                              <option value="Sweden">Sweden</option>
+                              <option value="Switzerland">Switzerland</option>
+                              <option value="Syria">Syria</option>
+                              <option value="Taiwan">Taiwan</option>
+                              <option value="Tajikistan">Tajikistan</option>
+                              <option value="Tanzania">Tanzania</option>
+                              <option value="Thailand">Thailand</option>
+                              <option value="Togo">Togo</option>
+                              <option value="Tokelau">Tokelau</option>
+                              <option value="Tonga">Tonga</option>
+                              <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+                              <option value="Tunisia">Tunisia</option>
+                              <option value="Turkmenistan">Turkmenistan</option>
+                              <option value="Turks and Caicos Islands">Turks and Caicos Islands</option>
+                              <option value="Turkey">Turkey</option>
+                              <option value="Uganda">Uganda</option>
+                              <option value="Ukraine">Ukraine</option>
+                              <option value="United Arab Emirates">United Arab Emirates</option>
+                              <option value="Uruguay">Uruguay</option>
+                              <option value="Uzbekistan">Uzbekistan</option>
+                              <option value="Venezuela">Venezuela</option>
+                              <option value="Vietnam">Vietnam</option>
+                              <option value="Virgin Islands">Virgin Islands</option>
+                              <option value="Western Sahara">Western Sahara</option>
+                              <option value="Yemen">Yemen</option>
+                              <option value="Zambia">Zambia</option>
+                              <option value="Zimbabwe">Zimbabwe</option>
+                            </select>&nbsp;<span name="SIGNUP_REQUIRED" style="color: rgb(255, 0, 0); font-size: 13px; font-family: Courier New;">*</span>
+                            <span style="display:none" id="dt_CONTACT_CF1">1,true,3,Location,2</span>
+                          </div>
+                        </div><div style="clear:both"></div></div>
+                      <div style="padding:10px 0px 10px 0px;" class="zcsffield " fieldid="235394000000000027">
+                        <div style=""><!-- check to mark emailid field as type email, and other mandatory fields as type required -->
+
+                                   
+
+                                    <input style="height: 28px; padding: 10px; width: 97%; background-color: #fff; border: 1px solid rgb(206, 206, 206); font-family: Courier New; text-indent: 5px; font-size: 13px; box-sizing: border-box;" maxlength="20" placeholder="Mobile Phone" name="PHONE" changeitem="SIGNUP_FORM_FIELD" type="text">&nbsp;
+                                    <span style="display:none" id="dt_PHONE">1,false,1,Phone,2</span>
+                                  </div><div style="clear:both"></div></div>
+                              </div>
+                              <div style="padding: 10px 0px 10px 10px;display:none " id="captchaOld" name="captchaContainer">
+                                <div style="">
+                                  <div style="width: 59%; float: left; min-width: 170px; max-width: 70%;" id="captchaParent">
+                                    <img src="//campaigns.zoho.eu/images/refresh_icon.png" style="cursor: pointer;float:right;margin-right:4px" onclick="loadCaptcha('https://campaigns.zoho.eu/campaigns/CaptchaVerify.zc?mode=generate',this,'#sf3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf');" id="relCaptcha">
+                                    <div id="captchaDiv" captcha="true" name="" style="padding: 20px;background:#fff;border: 1px solid rgb(222, 222, 222);box-sizing: border-box;width:98.8%"></div>
+                                    <input placeholder="Captcha" id="captchaText" name="captchaText" changeitem="SIGNUP_FORM_FIELD" style="margin-top: 5px; height: 28px; padding: 10px; width: 98.7%; color: #111; font-weight: bold; background-color: #fff; border: 1px solid rgb(206, 206, 206); font-size: 13px; box-sizing: border-box; font-family: Courier New; text-indent: 5px;" maxlength="100" type="text">
+                                    <span name="SIGNUP_REQUIRED" id="capRequired" style="color: rgb(255, 0, 0); font-size: 13px; font-family: Courier New; margin-top: -16px; margin-right: -2px; float: right;">*</span>
+                                  </div>
+                                </div>
+                                <div style="clear: both"></div>
+                              </div>
+                              <input type="hidden" id="secretid" value="6LdNeDUUAAAAAG5l7cJfv1AA5OKLslkrOa_xXxLs">
+                              <div id="REQUIRED_FIELD_TEXT" changetype="REQUIRED_FIELD_TEXT" name="SIGNUP_REQUIRED" style="color: rgb(255, 0, 0); font-size: 13px; font-family: Courier New; padding: 10px 10px 10px 0px;">*Required Fields</div>
+                              <div style="padding:10px; text-align:center;">
+                                <input type="button" action="Save" id="zcWebOptin" name="SIGNUP_SUBMIT_BUTTON" changetype="SIGNUP_SUBMIT_BUTTON_TEXT" style="cursor: pointer; appearance: none; border-radius: 3px; background-position: center bottom; background-repeat: repeat-x; outline: none; padding: 10px 40px; text-align: center; color: rgb(255, 255, 255); font-size: 16px; background-color: rgb(0, 0, 0); border-style: solid; border-color: rgb(255, 255, 255); font-family: Courier New; border-width: 3px; white-space: normal;" value="> ACCESS_THE_MAINFRAME">
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <input type="hidden" id="fieldBorder" value="">
+                        <input type="hidden" name="zc_trackCode" id="zc_trackCode" value="ZCFORMVIEW" onload="">
+                        <input type="hidden" name="viewFrom" id="viewFrom" value="URL_ACTION">
+                        <input type="hidden" id="submitType" name="submitType" value="optinCustomView">
+                        <input type="hidden" id="lD" name="lD" value="13444998884292b5">
+                        <input type="hidden" name="emailReportId" id="emailReportId" value="">
+                        <input type="hidden" name="zx" id="cmpZuid" value="14ae64fa4a">
+                        <input type="hidden" name="zcvers" value="2.0">
+                        <input type="hidden" name="oldListIds" id="allCheckedListIds" value="">
+                        <input type="hidden" id="mode" name="mode" value="OptinCreateView">
+                        <input type="hidden" id="zcld" name="zcld" value="13444998884292b5">
+                        <input type="hidden" id="zctd" name="zctd" value="">
+                        <input type="hidden" id="document_domain" value="">
+                        <input type="hidden" id="zc_Url" value="zcv2-zcmp.maillist-manage.eu">
+                        <input type="hidden" id="new_optin_response_in" value="2">
+                        <input type="hidden" id="duplicate_optin_response_in" value="2">
+                        <input type="hidden" id="zc_formIx" name="zc_formIx" value="3zbe03df9d942164034b7a52413ddd2de2d8307e7c4e1dabf9b3993994fac09cdf">
+                      </div>
+                    </form>
+                  </div>
+                  <div style="margin 0px auto;margin-top:10px;text-align:center;height:76px; font-size:8px;" id="privacyNotes" identity="privacyNotes">
+                    <span> We guarantee that your data will not be shared and will remain completely confidential.</span>
+                  </div>
+                </div>
+              </div>
+              <input type="hidden" id="isCaptchaNeeded" value="false">
+              <input type="hidden" id="superAdminCap" value="0">
+              <img src="https://zcv2-zcmp.maillist-manage.eu/images/spacer.gif" onload="referenceSetter(this)" id="refImage" style="display:none;">
+            </div>
+          </div>
+          <div id="zcOptinOverLay" oncontextmenu="return false" style="display:none;text-align: center; background-color: rgb(0, 0, 0); opacity: 0.5; z-index: 100; position: fixed; width: 100%; top: 0px; left: 0px; height: 988px;"></div>
+          <div id="zcOptinSuccessPopup"
+     style="
+       display:none;
+       position:fixed !important;
+       z-index:99999 !important;
+       width:520px !important;
+       max-width:calc(100vw - 30px) !important;
+       height:420px !important;
+       max-height:calc(100vh - 30px) !important;
+       top:50% !important;
+       left:50% !important;
+       right:auto !important;
+       bottom:auto !important;
+       transform:translate(-50%,-50%) !important;
+       margin:0 !important;
+       background-color:#FFFFFF;
+       border:1px solid #E6E6E6;
+       box-shadow:0 1px 10px #424242;
+       padding:60px 35px 35px 35px !important;
+       box-sizing:border-box !important;
+       overflow:hidden !important;
+     ">
+            <span id="closeSuccess"
+      style="position:absolute; top:10px; right:10px; z-index:99999; cursor:pointer;">
+  <img src="https://zcv2-zcmp.maillist-manage.eu/images/videoclose.png">
+</span>
+            <div id="zcOptinSuccessPanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Handle orientation changes and video switching
+      function handleOrientationChange() {
+        const portraitVideo = document.querySelector('.background-video.portrait');
+        const landscapeVideo = document.querySelector('.background-video.landscape');
+        
+        if (window.matchMedia("(orientation: portrait)").matches) {
+          portraitVideo.style.display = 'block';
+          landscapeVideo.style.display = 'none';
+          portraitVideo.play().catch(err => console.log('Portrait video play error:', err));
+        } else {
+          portraitVideo.style.display = 'none';
+          landscapeVideo.style.display = 'block';
+          landscapeVideo.play().catch(err => console.log('Landscape video play error:', err));
+        }
+      }
+
+      // Listen for orientation changes
+      window.addEventListener('orientationchange', handleOrientationChange);
+      window.addEventListener('resize', handleOrientationChange);
+      
+      // Initial setup
+      handleOrientationChange();
+
+      // Typewriter effect for riddle text
+      const riddle = `They built the system on shifting sand,
+Then sold the myth with sleight of hand.
+Can you carry what many let go?
+An honest burden, hidden below.
+On Instagram a clue to find,
+@sys.err.wtf the account enshrined.
+Eyes wide shut, yet we seek the key,
+Solve the puzzle and begin to see.`;
+
+      const riddleText = document.getElementById("riddle-text");
+      let riddleIndex = 0;
+      let riddleTyped = "";
+      function updateRiddleDisplay() {
+        riddleText.innerHTML = riddleTyped.replace(/\n/g, "<br>") + '<span class="cursor" id="riddle-cursor"></span>';
+      }
+      function typeRiddle() {
+        if (riddleIndex < riddle.length) {
+          riddleTyped += riddle[riddleIndex];
+          updateRiddleDisplay();
+          riddleIndex++;
+          setTimeout(typeRiddle, 40);
+        } else {
+          updateRiddleDisplay();
+          setTimeout(() => {
+            
+lettersContainer.style.display = "block";
+
+// Start alternative access timer when scramble appears
+if (window.startAlternativeAccessTimer) {
+  window.startAlternativeAccessTimer();
+}
+
+initializeDropZones();
+dropZone.style.display = "flex";
+          }, 300);
+
+          // --- LOCK BODY SCROLL ON MOBILE/SMALL SCREENS ---
+          if (window.innerWidth <= 650) {
+            document.body.classList.add('noscroll');
+            document.documentElement.classList.add('noscroll');
+          }
+        }
+      }
+      typeRiddle();
+
+      // Word Scramble Game Setup
+      const phrase = "CAN YOU HANDLE THE TRUTH?";
+      const cleanPhrase = phrase.replace(/\s/g, "");
+      const letters = cleanPhrase.split("").sort(() => Math.random() - 0.5);
+      const container = document.getElementById("letters-container");
+      let correctCount = 0;
+
+      function addSlots(row, text) {
+        for (const char of text) {
+          if (char === " ") {
+            const spacer = document.createElement("div");
+            spacer.style.width = "15px";
+            row.appendChild(spacer);
+          } else {
+            const slot = document.createElement("div");
+            slot.classList.add("drop-slot");
+            row.appendChild(slot);
+          }
+        }
+      }
+
+      function initializeDropZones() {
+        const dropZone = document.getElementById("drop-zone");
+        dropZone.innerHTML = "";
+        if (window.innerWidth < 768) {
+          const row1 = document.createElement("div");
+          row1.classList.add("drop-row");
+          row1.id = "row1";
+          const row2 = document.createElement("div");
+          row2.classList.add("drop-row");
+          row2.id = "row2";
+          const row3 = document.createElement("div");
+          row3.classList.add("drop-row");
+          row3.id = "row3";
+          dropZone.appendChild(row1);
+          dropZone.appendChild(row2);
+          dropZone.appendChild(row3);
+          addSlots(row1, "CAN YOU");
+          addSlots(row2, "HANDLE");
+          addSlots(row3, "THE TRUTH?");
+        } else {
+          const row1 = document.createElement("div");
+          row1.classList.add("drop-row");
+          row1.id = "row1";
+          const row2 = document.createElement("div");
+          row2.classList.add("drop-row");
+          row2.id = "row2";
+          dropZone.appendChild(row1);
+          dropZone.appendChild(row2);
+          addSlots(row1, "CAN YOU HANDLE");
+          addSlots(row2, "THE TRUTH?");
+        }
+      }
+
+      const letterPositions = [];
+      function getRandomPosition() {
+        let position;
+        let isOverlap = true;
+        while (isOverlap) {
+          position = {
+            x: Math.random() * 90,
+            y: Math.random() * 90,
+          };
+          isOverlap = letterPositions.some(
+            (p) =>
+              Math.abs(p.x - position.x) < 10 &&
+              Math.abs(p.y - position.y) < 10
+          );
+        }
+        letterPositions.push(position);
+        return position;
+      }
+
+     let currentLetter = null;
+let pointerOffsetX = 0, pointerOffsetY = 0;
+
+/* =========================================================
+   OLDER MAC CHROME DETECTION
+   ========================================================= */
+
+const userAgent = navigator.userAgent;
+
+const chromeMatch = userAgent.match(/Chrome\/(\d+)/);
+
+const isMac = /Macintosh/i.test(userAgent);
+
+const isChrome =
+  /Chrome/i.test(userAgent) &&
+  !/Edg/i.test(userAgent) &&
+  !/OPR/i.test(userAgent) &&
+  !/CriOS/i.test(userAgent);
+
+const chromeVersion =
+  chromeMatch ? parseInt(chromeMatch[1], 10) : 0;
+
+const isOlderMacChrome =
+  isMac &&
+  isChrome &&
+  chromeVersion > 0 &&
+  chromeVersion <= 150;
+
+let activePointerId = null;
+      function onPointerDown(event) {
+  // Safari desktop only: prevent native text selection
+  const isSafariDesktop =
+    /^((?!chrome|android).)*safari/i.test(navigator.userAgent) &&
+    !/iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (isSafariDesktop) {
+    event.preventDefault();
+  }
+
+  currentLetter = event.target;
+        if (!currentLetter.dataset.origLeft) {
+          currentLetter.dataset.origLeft = currentLetter.style.left;
+          currentLetter.dataset.origTop = currentLetter.style.top;
+        }
+        currentLetter.setPointerCapture(event.pointerId);
+        // Older Mac Chrome fallback: remember which pointer is dragging
+if (isOlderMacChrome) {
+  activePointerId = event.pointerId;
+}
+        const letterRect = currentLetter.getBoundingClientRect();
+        pointerOffsetX = event.clientX - letterRect.left;
+        pointerOffsetY = event.clientY - letterRect.top;
+        currentLetter.style.zIndex = 1000;
+        currentLetter.addEventListener("pointermove", onPointerMove);
+        currentLetter.addEventListener("pointerup", onPointerUp);
+        currentLetter.addEventListener("pointercancel", onPointerUp);
+      }
+
+      function onPointerMove(event) {
+        if (!currentLetter) return;
+        const containerRect = container.getBoundingClientRect();
+        let newLeft = event.clientX - containerRect.left - pointerOffsetX;
+        let newTop = event.clientY - containerRect.top - pointerOffsetY;
+        currentLetter.style.left = `${newLeft}px`;
+        currentLetter.style.top = `${newTop}px`;
+      }
+
+      function onPointerUp(event) {
+        if (!currentLetter) return;
+        const letterRect = currentLetter.getBoundingClientRect();
+        const letterCenterX = letterRect.left + letterRect.width / 2;
+        const letterCenterY = letterRect.top + letterRect.height / 2;
+        let dropped = false;
+        const slots = document.querySelectorAll(".drop-slot");
+        slots.forEach((slot, index) => {
+          const slotRect = slot.getBoundingClientRect();
+          if (
+            letterCenterX >= slotRect.left &&
+            letterCenterX <= slotRect.right &&
+            letterCenterY >= slotRect.top &&
+            letterCenterY <= slotRect.bottom &&
+            !slot.classList.contains("filled")
+          ) {
+            const correctChar = cleanPhrase[index];
+            if (currentLetter.textContent === correctChar) {
+              slot.textContent = currentLetter.textContent;
+              slot.classList.add("filled");
+              slot.style.animation = "glitch 0.3s ease-out";
+              setTimeout(() => {
+                slot.style.animation = "";
+              }, 300);
+              currentLetter.style.display = "none";
+              correctCount++;
+              dropped = true;
+            }
+          }
+        });
+        if (!dropped) {
+          currentLetter.style.left = currentLetter.dataset.origLeft;
+          currentLetter.style.top = currentLetter.dataset.origTop;
+        }
+        currentLetter.style.zIndex = "";
+        currentLetter.removeEventListener("pointermove", onPointerMove);
+        currentLetter.removeEventListener("pointerup", onPointerUp);
+        currentLetter.removeEventListener("pointercancel", onPointerUp);
+        currentLetter = null;
+activePointerId = null;
+
+
+if (correctCount === cleanPhrase.length) {
+
+  // STOP ALTERNATIVE ACCESS TIMER
+  if (window.stopAlternativeAccessTimer) {
+    window.stopAlternativeAccessTimer();
+  }
+
+  setTimeout(() => {
+            document.getElementById("completion-overlay").style.display = "flex";
+            const finalMsg = document.getElementById("final-message");
+            const text = "you persevered, where most don't even try...";
+            let idx = 0;
+            function updateFinalDisplay(typed) {
+              finalMsg.innerHTML = typed + '<span class="completion-cursor" id="final-cursor"></span>';
+            }
+            function typeFinal() {
+              if (idx < text.length) {
+                updateFinalDisplay(text.slice(0, idx + 1));
+                idx++;
+                setTimeout(typeFinal, 70);
+              } else {
+                updateFinalDisplay(text);
+                setTimeout(() => {
+                  document.getElementById("completion-overlay").classList.add("faded");
+                  setTimeout(() => {
+                    showZohoFormAfterFade();
+                    setTimeout(() => {
+                      const finalCursor = document.getElementById("final-cursor");
+                      if (finalCursor) finalCursor.style.display = "none";
+                    }, 1200);
+                  }, 800);
+                }, 1000);
+              }
+            }
+            typeFinal();
+          }, 500);
+
+          // --- UNLOCK BODY SCROLL when puzzle is completed ---
+          document.body.classList.remove('noscroll');
+          document.documentElement.classList.remove('noscroll');
+        }
+      }
+
+      function showZohoFormAfterFade() {
+        var zohoForm = document.getElementById('zoho-campaigns-form');
+        if (zohoForm) {
+          zohoForm.style.display = 'flex';
+          setTimeout(() => {
+            zohoForm.classList.add('visible');
+            window.scrollTo({top: 0, behavior: 'auto'});
+            var firstInput = zohoForm.querySelector('input,select,textarea,button');
+            if (firstInput) firstInput.focus();
+          }, 50);
+        }
+      }
+// Older Mac Chrome fallback: catch pointer release at window level
+window.addEventListener("pointerup", (event) => {
+  if (!isOlderMacChrome) return;
+  if (!currentLetter) return;
+  if (activePointerId !== event.pointerId) return;
+
+  onPointerUp(event);
+  activePointerId = null;
+});
+
+window.addEventListener("pointercancel", (event) => {
+  if (!isOlderMacChrome) return;
+  if (!currentLetter) return;
+  if (activePointerId !== event.pointerId) return;
+
+  onPointerUp(event);
+  activePointerId = null;
+});
+      // Add pointer events to letters
+      letters.forEach((char, i) => {
+        const letter = document.createElement("div");
+        letter.classList.add("draggable-letter");
+        letter.textContent = char;
+        letter.dataset.index = i;
+        const { x, y } = getRandomPosition();
+        letter.style.left = `${x}%`;
+        letter.style.top = `${y}%`;
+        container.appendChild(letter);
+        letter.addEventListener("pointerdown", onPointerDown);
+      });
+
+ /* =========================================================
+   SITE AUDIO
+   Isolated audio-only functionality
+   ========================================================= */
+
+const audio = new Audio(
+  "https://raw.githubusercontent.com/timhoad/systemerrors/main/rumbling.mp3"
+);
+
+audio.loop = true;
+audio.preload = "auto";
+audio.volume = 1;
+
+let audioStarted = false;
+
+function startAudio() {
+  if (audioStarted) return;
+
+  audio.play()
+    .then(() => {
+      audioStarted = true;
+
+      window.removeEventListener("click", startAudio);
+      window.removeEventListener("touchstart", startAudio);
+      window.removeEventListener("pointerdown", startAudio);
+
+      console.log("Audio started successfully");
+    })
+    .catch((err) => {
+      console.warn("Audio did not start:", err);
+    });
+}
+
+window.addEventListener("click", startAudio);
+window.addEventListener("touchstart", startAudio, { passive: true });
+window.addEventListener("pointerdown", startAudio);
+
+ document.getElementById("closeSuccess").addEventListener("click", function () {
+  window.location.href = "https://systemerrors.wtf/";
+});
+
+/* =========================================================
+   SYSTEM ERRORS - ALTERNATIVE ACCESS TIMER
+   ========================================================= */
+
+(function () {
+  "use strict";
+
+  let aaStarted = false;
+  let aaCompleted = false;
+  let aaInterval = null;
+  let aaStartTime = null;
+
+  const aaContainer = document.createElement("div");
+  aaContainer.id = "alternative-access";
+  aaContainer.setAttribute("aria-live", "polite");
+
+  document.body.appendChild(aaContainer);
+
+  function aaShowContent(html) {
+    aaContainer.innerHTML = html;
+    aaContainer.style.display = "block";
+  }
+
+  function aaHide() {
+    aaContainer.style.display = "none";
+
+    if (aaInterval !== null) {
+      clearInterval(aaInterval);
+      aaInterval = null;
+    }
+  }
+
+  function aaGrantAccess() {
+    if (aaCompleted) return;
+
+    aaCompleted = true;
+    aaHide();
+
+    const completionOverlay =
+      document.getElementById("completion-overlay");
+
+    const finalMessage =
+      document.getElementById("final-message");
+
+    if (finalMessage) {
+      finalMessage.style.display = "none";
+    }
+
+    if (completionOverlay) {
+      completionOverlay.style.display = "flex";
+    }
+
+    if (typeof showZohoFormAfterFade === "function") {
+      showZohoFormAfterFade();
+    }
+  }
+
+  function aaUpdate() {
+    if (aaCompleted) return;
+
+    const elapsed = (Date.now() - aaStartTime) / 1000;
+
+    if (elapsed >= 60 && elapsed < 90) {
+      aaShowContent(`
+        <div class="aa-heading">
+          YOU ARE A CODE BREAKER.
+        </div>
+        <div class="aa-subtext">
+          CRACK THE CODE.
+        </div>
+      `);
+    }
+
+    else if (elapsed >= 90 && elapsed < 120) {
+      const remaining = Math.max(
+        0,
+        Math.ceil(120 - elapsed)
+      );
+
+      aaShowContent(`
+        <div class="aa-heading">
+          ALMOST UNLOCKED...
+        </div>
+        <div class="aa-subtext">
+          KEEP GOING.
+        </div>
+        <div class="aa-timer">
+          00:${String(remaining).padStart(2, "0")}
+        </div>
+        <div class="aa-subtext">
+          BYPASS SYSTEM INITIATED
+        </div>
+      `);
+    }
+
+    else if (elapsed >= 120) {
+      aaShowContent(`
+        <div class="aa-heading">
+          ALTERNATIVE SYSTEM OVERRIDE
+        </div>
+        <button
+          type="button"
+          class="aa-button"
+          id="aa-grant-access"
+        >
+          ACCESS PRIVILEGES GRANTED &rarr;
+        </button>
+      `);
+
+      const button =
+        document.getElementById("aa-grant-access");
+
+      if (button) {
+        button.addEventListener("click", aaGrantAccess);
+      }
+
+      clearInterval(aaInterval);
+      aaInterval = null;
+    }
+  }
+
+  window.startAlternativeAccessTimer = function () {
+    if (aaStarted || aaCompleted) return;
+
+    aaStarted = true;
+    aaStartTime = Date.now();
+
+    aaInterval = setInterval(aaUpdate, 250);
+  };
+
+  window.stopAlternativeAccessTimer = function () {
+    aaCompleted = true;
+    aaHide();
+  };
+
+})();
+    </script>
+  </body>
+</html>
