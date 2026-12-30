@@ -775,10 +775,12 @@
   }
 }
 
-/* LARGER MOBILE SCREENS ONLY */
-@media screen and (max-width: 600px) and (min-height: 813px) {
+/* LARGER MOBILE PHONES ONLY */
+@media screen and (min-width: 376px) and (max-width: 600px) {
   #alternative-access {
-    transform: translateY(-40px) !important;
+    bottom: calc(
+      max(0px, calc(max(8px, env(safe-area-inset-bottom)) - 26px)) + 40px
+    );
   }
 }
     </style>
@@ -946,10 +948,10 @@
                               <option value="Bahamas">Bahamas</option>
                               <option value="Bahrain">Bahrain</option>
                               <option value="Bangladesh">Bangladesh</option>
-                              <option value="Barbados">Barbados</option>
-                              <option value="Belarus">Belarus</option>
                               <option value="Belgium">Belgium</option>
                               <option value="Belize">Belize</option>
+                              <option value="Barbados">Barbados</option>
+                              <option value="Belarus">Belarus</option>
                               <option value="Benin">Benin</option>
                               <option value="Bermuda">Bermuda</option>
                               <option value="Bhutan">Bhutan</option>
